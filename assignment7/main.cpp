@@ -1,6 +1,6 @@
 /*
- * CS106L Assignment 7: Unique Pointer
- * Created by Jacob Roberts-Baca.
+ * CS106L 作业7：智能指针
+ * 由 Jacob Roberts-Baca 创建。
  */
 
 #include <functional>
@@ -12,55 +12,56 @@
 #include "unique_ptr.h"
 
 /**
- * @brief A singly-linked list node that deallocates itself automatically
- * by using a `unique_ptr` to manage the pointer to the next node.
- * @tparam T The type of the value stored in the node.
+ * @brief 一个单链表节点，通过使用 `unique_ptr` 管理指向下一个节点的指针来自动释放自身。
+ * @tparam T 存储在节点中的值的类型。
  *
- * @note No modifications are necessary to this struct in order to complete the assignment!
+ * @note 为了完成作业，不需要对这个结构体进行任何修改！
  */
 template <typename T> struct ListNode {
 
-  /** @brief The value stored inside this node. */
+  /** @brief 存储在此节点中的值。 */
   T value;
 
-  /** @brief The smart pointer to the next node. May be null. */
+  /** @brief 指向下一个节点的智能指针。可能为空。 */
   cs106l::unique_ptr<ListNode<T>> next;
 
   /**
-   * @brief Constructs a single element linked list, setting `next` to `nullptr`.
-   * @param value The value to store in the node.
+   * @brief 构造一个单元素链表，将 `next` 设置为 `nullptr`。
+   * @param value 要存储在节点中的值。
    */
   ListNode(T value) : value(value), next(nullptr) {
-    /* This line is just here for logging purposes so we can see when the
-     * constructor runs!
-     */
+    /* 这行代码只是为了日志记录，这样我们就能看到构造函数何时运行！ */
     std::cout << "Constructing node with value '" << value << "'\n";
   }
 
   ~ListNode() {
-    /* This line is just here for logging purposes so we can see when the
-     * destructor runs!
-     */
+    /* 这行代码只是为了日志记录，这样我们就能看到析构函数何时运行！ */
     std::cout << "Destructing node with value '" << value << "'\n";
   }
 };
 
 /**
- * @brief Creates a singly-linked list from a vector of values.
- * @param values The values to store in the list.
- * @return A `unique_ptr` to the head of the list.
+ * @brief 从值向量创建一个单链表。
+ * @param values 要存储在链表中的值。
+ * @return 指向链表头部的 `unique_ptr`。
  */
 template <typename T> cs106l::unique_ptr<ListNode<T>> create_list(const std::vector<T>& values) {
-  /* STUDENT TODO: Implement this method */
-  throw std::runtime_error("Not implemented: createList");
+  /* 学生待办：实现这个方法 */
+  cs106l::unique_ptr<ListNode<T>> head = nullptr;
+  for (size_t i = values.size(); i-- > 0;) {
+    cs106l::unique_ptr<ListNode<T>> node = cs106l::make_unique<ListNode<T>>(values[i]);
+    node->next = std::move(head);
+    head = std::move(node);
+  }
+  return head;
 }
 
 /**
- * @brief Applies a function to each element in the linked list.
- * @tparam T The type of the value stored in the list.
- * @tparam Func The type of the function to apply.
- * @param head The head of the linked list.
- * @paragraph func The function to apply to each element.
+ * @brief 对链表中的每个元素应用一个函数。
+ * @tparam T 存储在链表中的值的类型。
+ * @tparam Func 要应用的函数的类型。
+ * @param head 链表的头部。
+ * @paragraph func 要应用到每个元素的函数。
  */
 template <typename T, typename Func>
 void map_list(const cs106l::unique_ptr<ListNode<T>>& head, const Func& func) {
@@ -71,7 +72,7 @@ void map_list(const cs106l::unique_ptr<ListNode<T>>& head, const Func& func) {
 }
 
 /**
- * @brief An example of using a singly-linked list with `unique_ptr`.
+ * @brief 使用 `unique_ptr` 的单链表示例。
  */
 void linked_list_example() {
   std::vector<std::string> names{"Jacob", "Fabio", "Keith", "Chris", "Sean"};

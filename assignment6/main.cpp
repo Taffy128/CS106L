@@ -1,19 +1,18 @@
 /*
- * CS106L Assignment 6: Explore Courses
- * Created by Haven Whitney with modifications by Jacob Roberts-Baca and Fabio
- * Ibanez.
+ * CS106L 作业6：探索课程
+ * 由 Haven Whitney 创建，Jacob Roberts-Baca 和 Fabio Ibanez 修改。
  */
 
 #include <algorithm>
 #include <type_traits>
 #include <vector>
-
-/** STUDENT_TODO: You will need to include a relevant header file here! */
+#include <optional>
+#include <iostream>
 
 #include "autograder/utils.hpp"
 
 /**
- * A course. This should be familiar from Assignment 1!
+ * 一个课程。这应该从作业1中很熟悉了！
  */
 struct Course
 {
@@ -22,8 +21,7 @@ struct Course
   std::string quarter;
 
   /**
-   * You don't have to ignore this anymore! We're defining the `==` operator for
-   * the Course struct.
+   * 你不再需要忽略这个了！我们正在为 Course 结构体定义 `==` 操作符。
    */
   bool operator==(const Course& other) const
   {
@@ -48,14 +46,18 @@ public:
   }
 
   /**
-   * Finds a course in the database with the given title, if it exists.
-   * @param course_title The title of the course to find.
-   * @return You will need to figure this out!
+   * 在数据库中查找具有给定标题的课程（如果存在）。
+   * @param course_title 要查找的课程标题。
+   * @return 你需要弄清楚这个！
    */
-  FillMeIn find_course(std::string course_title)
+  std::optional<Course> find_course(std::string course_title)
   {
-    /* STUDENT_TODO: Implement this method! You will need to change the return
-     * type. */
+    for (const Course& course : courses) {
+      if (course.title == course_title) {
+        return course;
+      }
+    }
+    return std::nullopt;
   }
 
 private:
@@ -69,22 +71,28 @@ main(int argc, char* argv[])
     !std::is_same_v<std::invoke_result_t<decltype (&CourseDatabase::find_course), 
                       CourseDatabase, std::string>,
                     FillMeIn>,
-    "You must change the return type of CourseDatabase::find_course to "
-    "something other than FillMeIn.");
+    "你必须将 CourseDatabase::find_course 的返回类型改为除 FillMeIn 以外的其他类型。");
 
   if (argc == 2) {
     CourseDatabase db("autograder/courses.csv");
     auto course = db.find_course(argv[1]);
-    
+  
     /******************************************************** 
-    STUDENT_TODO: Populate the output string with the right information to print
-    Please pay special attention to the README here
+    学生待办：用正确的信息填充输出字符串以进行打印
+    请特别注意这里的 README
     ********************************************************/
 
-    std::string output = /* STUDENT_TODO */
+    std::string output;
+    if (course.has_value()) {
+        Course c = course.value();
+        output = "Found course: " + c.title + "," + c.number_of_units + "," + c.quarter + "\n";
+    } else {
+        output = "Course not found.\n";
+    }
+
 
     /********************************************************
-     DO NOT MODIFY ANYTHING BELOW THIS LINE PLEASE
+     请不要修改此线以下的任何内容
     ********************************************************/
 
     std::cout << output << std::endl;

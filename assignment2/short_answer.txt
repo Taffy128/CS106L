@@ -1,11 +1,29 @@
-Before submitting this file, make sure that there are no more TODO
-placeholders remaining in the file (and remove this comment too).
+提交此文件之前，请确保文件中不再有 TODO 占位符（并且删除此注释）。
 
-Marriage Pact
+婚姻契约
 -------------
 
-Q1. It is your choice to use either an ordered or unordered set. In a few sentences, what are some of the tradeoffs between the two? Additionally, please give an example (that has not been shown in lecture) of a valid hash function that could be used to hash student names for an unordered set.
-A1. TODO
+Q1. 你可以选择使用有序集合或无序集合。请用几句话说明两者之间的一些权衡。此外，请给出一个可用于对学生姓名进行哈希的、用于无序集合的有效哈希函数示例（不能是课堂上展示过的）。
+A1. (1) 有序性：set 按键有序；unordered_set 无序。
+        时间复杂度：set 插入/查找/删除为 O(log n)；unordered_set 平均 O(1)，最坏 O(n)。
+        额外功能：set 支持有序相关操作（如 lower_bound、区间遍历）；unordered_set 不支持顺序操作，但有桶相关接口。
+        内存/常数因子：unordered_set 通常占用更多内存，但常数时间更小，适合只关心“是否存在”的场景。
+        适用场景：需要排序/范围查询→set；强调存在性与性能→unordered_set。
+    (2)     
+    #include <string>
+    #include <cstdint>
+    struct NameHash {
+      std::size_t operator()(const std::string& s) const noexcept {
+        uint64_t h = 1469598103934665603ull;         // offset basis
+        for (unsigned char c : s) {
+          h ^= c;
+          h *= 1099511628211ull;                     // FNV prime
+        }
+        return static_cast<std::size_t>(h);
+      }
+    };
+    // 用法：std::unordered_set<std::string, NameHash> names;
 
-Q2. Note that we are saving pointers to names in the queue, not names themselves. Why might this be desired in this problem? What happens if the original set where the names are stored goes out of scope and the pointers are referenced?
-A2. TODO
+Q2. 注意，我们在队列中保存的是指向姓名的指针，而不是姓名本身。为什么在这个问题中会希望这样做？如果存放这些姓名的原始集合超出其作用域，而这些指针被引用，会发生什么？
+A2. 为什么用指针：避免在队列中复制字符串，降低拷贝开销；与原集合共享同一份数据，保持标识稳定。
+原集合超出作用域后：队列里的指针变为“野指针”，解引用是未定义行为（可能崩溃、读到垃圾数据）。

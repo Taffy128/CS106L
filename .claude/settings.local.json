@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(g++:*)",
+      "Bash(where:*)",
+      "Bash(\"D:\\MingGW\\bin\\g++.exe\" -std=c++20 main.cpp -o main.exe)",
+      "Bash(set:*)",
+      "Bash(mkdir:*)"
+    ],
+    "deny": [],
+    "ask": [],
+    "additionalDirectories": [
+      "D:\\MingGW\\bin"
+    ]
+  }
+}

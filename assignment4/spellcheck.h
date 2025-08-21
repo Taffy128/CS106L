@@ -3,6 +3,7 @@
 #include <set>
 #include <string>
 #include <unordered_set>
+#include <vector>
 
 struct Token {
 
@@ -36,3 +37,14 @@ std::set<Misspelling> spellcheck(const Corpus& source, const Dictionary& diction
 size_t levenshtein(const std::string&, const std::string&);
 bool operator<(const Token&, const Token&);
 bool operator<(const Misspelling&, const Misspelling&);
+
+template <typename Iterator, typename UnaryPred>
+std::vector<Iterator> find_all(Iterator begin, Iterator end, UnaryPred pred) {
+  std::vector<Iterator> its{begin};
+  for (auto it = begin; it != end; ++it) {
+    if (pred(*it))
+      its.push_back(it);
+  }
+  its.push_back(end);
+  return its;
+}
